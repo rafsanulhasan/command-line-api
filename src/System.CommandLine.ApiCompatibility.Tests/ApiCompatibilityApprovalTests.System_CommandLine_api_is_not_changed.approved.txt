@@ -1,6 +1,7 @@
 ﻿System.CommandLine
   public abstract class Argument : Symbol
     public ArgumentArity Arity { get; set; }
+    public System.Boolean CaptureRemainingTokens { get; set; }
     public System.Collections.Generic.List<System.Func<System.CommandLine.Completions.CompletionContext,System.Collections.Generic.IEnumerable<System.CommandLine.Completions.CompletionItem>>> CompletionSources { get; }
     public System.Boolean HasDefaultValue { get; }
     public System.String HelpName { get; set; }
@@ -35,6 +36,7 @@
     public static Argument<T> AcceptLegalFileNamesOnly<T>(this Argument<T> argument)
     public static Argument<T> AcceptLegalFilePathsOnly<T>(this Argument<T> argument)
     public static Argument<T> AcceptOnlyFromAmong<T>(this Argument<T> argument, System.String[] values)
+    public static Argument<T> AcceptOnlyFromAmong<T>(this Argument<T> argument, System.StringComparer comparer, System.String[] values)
   public class Command : Symbol, System.Collections.IEnumerable
     .ctor(System.String name, System.String description = null)
     public System.CommandLine.Invocation.CommandLineAction Action { get; set; }
@@ -48,6 +50,8 @@
     public System.Void Add(Argument argument)
     public System.Void Add(Option option)
     public System.Void Add(Command command)
+    public System.Void Add(System.String name, System.Func<Command> commandFactory)
+    public System.Void Add(System.String name, System.ReadOnlySpan<System.String> aliases, System.Func<Command> commandFactory)
     public System.Collections.Generic.IEnumerable<System.CommandLine.Completions.CompletionItem> GetCompletions(System.CommandLine.Completions.CompletionContext context)
     public ParseResult Parse(System.Collections.Generic.IReadOnlyList<System.String> args, ParserConfiguration configuration = null)
     public ParseResult Parse(System.String commandLine, ParserConfiguration configuration = null)
@@ -99,6 +103,7 @@
     public Option<T> AcceptLegalFileNamesOnly()
     public Option<T> AcceptLegalFilePathsOnly()
     public Option<T> AcceptOnlyFromAmong(System.String[] values)
+    public Option<T> AcceptOnlyFromAmong(System.StringComparer comparer, System.String[] values)
   public static class OptionValidation
     public static Option<System.IO.FileInfo> AcceptExistingOnly(this Option<System.IO.FileInfo> option)
     public static Option<System.IO.DirectoryInfo> AcceptExistingOnly(this Option<System.IO.DirectoryInfo> option)
@@ -139,6 +144,7 @@
     public static System.String ExecutablePath { get; }
     .ctor(System.String description = )
     public System.Collections.Generic.IList<Directive> Directives { get; }
+    public System.String HelpName { get; set; }
     public System.Void Add(Directive directive)
   public abstract class Symbol
     public System.String Description { get; set; }
@@ -193,7 +199,6 @@ System.CommandLine.Invocation
   public abstract class CommandLineAction
     public System.Boolean ClearsParseErrors { get; }
     public System.Boolean Terminating { get; }
-    protected System.Void set_Terminating(System.Boolean value)
   public class ParseErrorAction : SynchronousCommandLineAction
     .ctor()
     public System.Boolean ShowHelp { get; set; }

@@ -188,6 +188,23 @@ namespace System.CommandLine.Tests
                   .BeEquivalentTo("-abc");
         }
 
+        [Theory]
+        [InlineData("-ab")]
+        [InlineData("-ba")]
+        public void Subcommands_do_not_get_unbundled(string input)
+        {
+            RootCommand rootCommand = new()
+            {
+                new Option<bool>("-a"),
+                new Command("-b")
+            };
+
+            ParseResult result = rootCommand.Parse(input);
+
+            result.CommandResult.Command.Should().BeSameAs(rootCommand);
+            result.Errors.Should().NotBeEmpty();
+        }
+
         [Fact]
         public void Required_option_arguments_are_not_unbundled()
         {
@@ -1624,6 +1641,29 @@ namespace System.CommandLine.Tests
                    .Select(e => e.Message)
                    .Should()
                    .Contain(LocalizationResources.UnrecognizedCommandOrArgument("4"));
+        }
+        
+        [Fact]
+        public void When_required_argument_is_missing_then_an_error_is_returned()
+        {
+            var command = new Command("the-command")
+            {
+                new Argument<string>("arg0"),
+                new Argument<string>("missing-arg1"),
+                new Argument<string>("missing-arg2")
+            };
+
+            var result = command.Parse("value-for-arg1");
+
+            result.Errors
+                .Select(e => e.Message)
+                .Should()
+                .BeEquivalentTo(
+                    // "Required argument 'missing-arg1' missing for command: 'the-command'."
+                    LocalizationResources.RequiredArgumentMissing(result.GetResult(command.Arguments[1])),
+                    // "Required argument 'missing-arg2' missing for command: 'the-command'."
+                    LocalizationResources.RequiredArgumentMissing(result.GetResult(command.Arguments[2]))
+                );
         }
         
         [Fact]
